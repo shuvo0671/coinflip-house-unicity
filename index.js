@@ -60,13 +60,12 @@ async function handleBetMessage(msg) {
   const side = match[2];
 
   console.log(`🎲 Bet from ${player}: ${amount} UCT on ${side}`);
-  await sphere.communications.sendDM(player, `✅ Bet noted!\n${amount} UCT পাঠাও memo সহ: "bet ${side}"`);
+  await sphere.communications.sendDM(player, `✅ Bet noted!\nPlease send ${amount} UCT with memo: "bet ${side}"`);
 }
 
 async function handleIncomingPayment(transfer) {
   console.log(`🔥 PAYMENT RECEIVED from ${transfer.senderNametag}`);
 
-  // Extract amount correctly
   let rawAmount = null;
   if (transfer.tokens && transfer.tokens.length > 0) {
     rawAmount = transfer.tokens[0].amount;
@@ -104,9 +103,9 @@ async function handleIncomingPayment(transfer) {
       memo: `You won! Coin was ${result}`,
     });
     console.log(`✅ PAID ${payout} to ${player}`);
-    await sphere.communications.sendDM(player, `🎉 জিতেছো! Coin ছিল ${result}. ${payout} পেয়ে গেছো!`);
+    await sphere.communications.sendDM(player, `🎉 Congratulations! You won!\n\nCoin was: **${result}**\nYou received: **${payout}** UCT!`);
   } else {
-    await sphere.communications.sendDM(player, `😢 হেরে গেছো। Coin ছিল ${result}.`);
+    await sphere.communications.sendDM(player, `😢 You lost.\n\nCoin was: **${result}**\nBetter luck next time!`);
   }
 }
 
