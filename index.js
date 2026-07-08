@@ -3,6 +3,7 @@ import { Sphere } from '@unicitylabs/sphere-sdk';
 import { createNodeProviders } from '@unicitylabs/sphere-sdk/impl/nodejs';
 import { createWalletApiProviders } from '@unicitylabs/sphere-sdk/impl/shared/wallet-api';
 import crypto from 'crypto';
+import http from 'http';
 
 let sphere;
 const MY_NAMETAG = 'coinflip-house-shuvo';
@@ -40,6 +41,17 @@ async function initHouseAgent() {
   console.log('👂 Ready for bets & payments...\n');
 }
 
+// Keep Railway container alive
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end('CoinFlip House Agent is running...\n');
+});
+
+const PORT = process.env.PORT || 8080;
+server.listen(PORT, () => {
+  console.log(`🌐 Health check server running on port ${PORT}`);
+});
+
 function flipCoin() {
   return crypto.randomInt(0, 2) === 0 ? 'heads' : 'tails';
 }
@@ -73,17 +85,8 @@ async function handleIncomingPayment(transfer) {
     rawAmount = transfer.amount;
   }
 
-  console.log(`   Extracted Amount: ${rawAmount}`);
-
-  if (!rawAmount) {
-    console.log("❌ Could not find amount");
-    return;
-  }
-
-  if (!transfer.memo || !transfer.memo.toLowerCase().includes('bet')) {
-    console.log("   → No bet memo");
-    return;
-  }
+  if (!rawAmount) return;
+  if (!transfer.memo || !transfer.memo.toLowerCase().includes('bet')) return;
 
   const player = transfer.senderNametag;
   const amount = BigInt(rawAmount);
